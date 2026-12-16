@@ -7,7 +7,21 @@ on:
 permissions:
   contents: read
 jobs:
+  registry-preflight:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate registry configuration
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+        run: |
+          if [ -z "$DOCKER_USERNAME" ] || [ -z "$DOCKER_PASSWORD" ]; then
+            echo "::error::Configure scoped DOCKER_USERNAME and DOCKER_PASSWORD repository secrets before publishing images."
+            exit 1
+          fi
   build-and-push:
+    needs: registry-preflight
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     strategy:
