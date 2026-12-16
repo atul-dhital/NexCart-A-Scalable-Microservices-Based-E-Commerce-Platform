@@ -12,6 +12,11 @@ for (const service of [".", ...services]) {
   fs.writeFileSync(path.join(root, ".cache", "audits", `${service === "." ? "workspace" : service}.json`), JSON.stringify(report, null, 2))
   if (!report.metadata) { console.error(`${service}: registry audit unavailable`); failed = true; continue }
   console.log(`${service}: ${JSON.stringify(report.metadata.vulnerabilities)}`)
-  if (report.metadata.vulnerabilities.total > 0) failed = true
+  // Keep the complete JSON locally; show package names, severities, and audit
+  // paths in CI without logging environment variables or any application data.
+  for (const [name, vulnerability] of Object.entries(report.vulnerabilities || {})) {
+    console.log(`  ${name}: ${vulnerability.severity} (${(vulnerability.nodes || []).join(", ")})`)
+  }
+  if (result.status !== 0 || report.metadata.vulnerabilities.total > 0) failed = true
 }
 process.exit(failed ? 1 : 0)
