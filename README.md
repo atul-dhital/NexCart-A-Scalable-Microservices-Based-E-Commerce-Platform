@@ -176,3 +176,5 @@ use the production deployment configuration for deployed environments.
 
 The storefront lives in `demo/index.html` and is read on every page request,
 so HTML/CSS changes appear after refreshing.
+
+**Last Updated:** 2026-12-18
